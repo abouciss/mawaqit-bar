@@ -13,6 +13,17 @@ import {dueNotifications} from './notifications.js';
 import {iqamaLabel} from './iqama.js';
 import {remaining, prayerDetail, currentDetail, panelTitle, displayPrayers, nextSummary} from './presentation.js';
 
+// A vertical box. GNOME 48 replaced St.BoxLayout's `vertical` with
+// `orientation`, and GNOME 51 removed `vertical`; 45–47 only know `vertical`.
+function column(params) {
+    const box = new St.BoxLayout(params);
+    if ('orientation' in box)
+        box.orientation = Clutter.Orientation.VERTICAL;
+    else
+        box.vertical = true;
+    return box;
+}
+
 export default class MawaqitExtension extends Extension {
     enable() {
         this._alive = true;
@@ -282,7 +293,7 @@ export default class MawaqitExtension extends Extension {
                 const item = new PopupMenu.PopupBaseMenuItem();
                 item.add_style_class_name('mawaqit-result');
                 item.add_child(this._icon('mark-location-symbolic'));
-                const details = new St.BoxLayout({vertical: true, x_expand: true});
+                const details = column({x_expand: true});
                 const name = new St.Label({text: mosque.name, style_class: 'mawaqit-result-name'});
                 name.clutter_text.line_wrap = true;
                 details.add_child(name);
@@ -545,7 +556,7 @@ export default class MawaqitExtension extends Extension {
                 item.add_child(this._icon(icons[index]));
                 if (prayer === current) {
                     item.add_style_class_name('mawaqit-current');
-                    const details = new St.BoxLayout({vertical: true, x_expand: true});
+                    const details = column({x_expand: true});
                     const headline = new St.BoxLayout({x_expand: true, style_class: 'mawaqit-current-headline'});
                     headline.add_child(new St.Label({text: prayer.name, x_expand: true}));
                     headline.add_child(new St.Label({text: prayer.time}));
